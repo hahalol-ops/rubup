@@ -1,0 +1,145 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RubUP New Year</title>
+<script src="https://telegram.org"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+  body { background: #0f1221; color: #fff; padding-bottom: 85px; overflow-x: hidden; }
+  .snow { position: fixed; inset: 0; pointer-events: none; z-index: 999; background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent), radial-gradient(3px 3px at 100px 150px, #fff, transparent); background-size: 200px 200px; animation: snow 6s linear infinite; opacity: 0.4; }
+  @keyframes snow { from { background-position: 0 0; } to { background-position: 0 200px; } }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #14182b; border-bottom: 1px solid #252b48; position: sticky; top: 0; z-index: 100; }
+  .logo { font-size: 20px; font-weight: 900; }
+  .logo span { color: #f59e0b; }
+  .admin-badge { display: none; background: linear-gradient(90deg, #dc2626, #fff, #dc2626); color: #991b1b; font-weight: 900; padding: 4px 14px; border-radius: 20px; border: 2px solid #ef4444; cursor: pointer; font-size: 13px; }
+  .bal { display: flex; align-items: center; gap: 8px; background: #1f2542; padding: 6px 12px; border-radius: 10px; font-weight: bold; }
+  .btn { background: #2563eb; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; }
+  .sec { display: none; padding: 16px; }
+  .sec.active { display: block; }
+  .banner { padding: 18px; border-radius: 14px; background: linear-gradient(135deg, #1e3a8a, #312e81); margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
+  .card { background: #181c33; border-radius: 14px; padding: 14px; text-align: center; border: 1px solid #262c4a; }
+  input, select { width: 100%; padding: 10px; margin: 6px 0 12px; background: #0f1221; border: 1px solid #3b467a; color: #fff; border-radius: 8px; }
+  nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #14182b; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #252b48; }
+  nav button { background: none; border: none; color: #8b93b8; font-size: 12px; cursor: pointer; }
+  nav button.active { color: #fff; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="snow"></div>
+<header>
+  <div class="logo">❄️ Rub<span>UP</span></div>
+  <div id="adminBadge" class="admin-badge" onclick="tab('admin')">ADMIN</div>
+  <div class="bal">⭐ <span id="bal">250</span> <button class="btn" style="width:auto;padding:4px 10px;" onclick="bal+=500;save()">+</button></div>
+</header>
+
+<div id="t-cases" class="sec active">
+  <div class="banner"><h3 style="color:#fde047;">🎄 ЗИМНИЙ ТУРНИР 2026</h3><p style="font-size:13px;">Открывай кейсы и выигрывай подарки!</p></div>
+  <div class="grid" id="cases"></div>
+</div>
+
+<div id="t-tasks" class="sec">
+  <div class="card" style="margin-bottom:12px;"><h4>🎅 Ежедневный бонус</h4><p style="font-size:13px;color:#8b93b8;margin:8px 0;">+100 ⭐ каждый день</p><button class="btn" onclick="bal+=100;save();alert('+100 ⭐!')">Забрать</button></div>
+  <div class="card"><h4>📢 Подписка на канал</h4><p style="font-size:13px;color:#8b93b8;margin:8px 0;">Награда +50 ⭐</p><button class="btn" onclick="bal+=50;save();this.disabled=true;this.innerText='Готово'">Выполнить</button></div>
+</div>
+
+<div id="t-prof" class="sec">
+  <div class="card" style="margin-bottom:14px;">
+    <h3 id="uname">Игрок</h3>
+    <p style="font-size:13px;color:#8b93b8;">ID: <span id="uid">0</span> | <span id="vip" style="color:#f59e0b;">Новичок</span></p>
+    <input id="promo" placeholder="Промокод (NEWYEAR)">
+    <button class="btn" onclick="if(document.getElementById('promo').value.toUpperCase()==='NEWYEAR'){bal+=300;save();alert('+300 ⭐!')}">Активировать</button>
+  </div>
+  <h4>🎒 Инвентарь NFT</h4>
+  <div class="grid" id="inv"></div>
+</div>
+
+<div id="t-vip" class="sec">
+  <div class="card">
+    <h3>👑 VIP-Статус</h3>
+    <p style="font-size:13px;color:#8b93b8;margin:10px 0;">Золотой ник и бонусы</p>
+    <button class="btn" style="background:#f59e0b;color:#000;" onclick="if(bal>=500){bal-=500;isVip=true;save();alert('VIP куплен!')}">Купить за 500 ⭐</button>
+  </div>
+  <div id="vipAdm" style="display:none;margin-top:24px;text-align:center;">
+    <button onclick="tab('admin')" style="background:linear-gradient(90deg,#dc2626,#fff,#dc2626);color:#991b1b;font-weight:900;padding:12px 20px;border-radius:12px;border:2px solid #ef4444;cursor:pointer;">🛡 ОТКРЫТЬ ADMIN</button>
+  </div>
+</div>
+
+<div id="t-admin" class="sec">
+  <h3 style="color:#ef4444;text-align:center;margin-bottom:12px;">🛡 ПАНЕЛЬ ADMIN</h3>
+  <div class="card" style="margin-bottom:12px;">
+    <h4>💰 Звёздочки</h4>
+    <input id="admVal" type="number" placeholder="Сумма ⭐">
+    <div style="display:flex;gap:8px;">
+      <button class="btn" style="background:#16a34a;" onclick="bal+=Number(document.getElementById('admVal').value||0);save()">+ Выдать</button>
+      <button class="btn" style="background:#dc2626;" onclick="bal=Math.max(0,bal-Number(document.getElementById('admVal').value||0));save()">- Забрать</button>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:12px;">
+    <h4>🎁 Выдать NFT</h4>
+    <select id="admNft">
+      <option value="Chill Flame|434|🔥">🔥 Chill Flame (434 ⭐)</option>
+      <option value="Plush Pepe|1500|🐸">🐸 Plush Pepe (1500 ⭐)</option>
+      <option value="Durov's Cap|950|🧢">🧢 Durov's Cap (950 ⭐)</option>
+    </select>
+    <button class="btn" onclick="let[n,p,i]=document.getElementById('admNft').value.split('|');inv.push({n,p:Number(p),i});save();alert('Выдано!')">Выдать в инвентарь</button>
+  </div>
+  <div class="card">
+    <h4>🔨 Бан / Кик</h4>
+    <input placeholder="ID игрока">
+    <div style="display:flex;gap:8px;">
+      <button class="btn" style="background:#d97706;" onclick="alert('Игрок кикнут!')">Кик</button>
+      <button class="btn" style="background:#991b1b;" onclick="alert('Игрок забанен!')">Бан</button>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button class="active" onclick="tab('cases',this)">🎁 Кейсы</button>
+  <button onclick="tab('tasks',this)">🎯 Задания</button>
+  <button onclick="tab('prof',this)">👤 Профиль</button>
+  <button onclick="tab('vip',this)">👑 VIP</button>
+</nav>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if(tg) tg.expand();
+  const ADMIN_ID = 9093141478;
+  const u = tg?.initDataUnsafe?.user || { id: ADMIN_ID, first_name: "Admin" };
+  document.getElementById('uname').innerText = u.first_name;
+  document.getElementById('uid').innerText = u.id;
+  if(u.id === ADMIN_ID) {
+    document.getElementById('adminBadge').style.display = 'block';
+    document.getElementById('vipAdm').style.display = 'block';
+  }
+  let bal = Number(localStorage.getItem('b')) || 250;
+  let inv = JSON.parse(localStorage.getItem('i') || '[{"n":"Chill Flame","p":434,"i":"🔥"}]');
+  let isVip = localStorage.getItem('v') === '1';
+  const boxList = [
+    {n:"Бесплатный",p:0,i:"❄️",d:{n:"Снежинка",p:15,i:"❄️"}},
+    {n:"Новогодний",p:49,i:"🎄",d:{n:"Часы",p:120,i:"⌚"}},
+    {n:"Telegram Gifts",p:399,i:"💎",d:{n:"Chill Flame",p:434,i:"🔥"}},
+    {n:"Королевский",p:999,i:"👑",d:{n:"Plush Pepe",p:1500,i:"🐸"}}
+  ];
+  document.getElementById('cases').innerHTML = boxList.map((c,x)=>`<div class="card"><div style="font-size:36px">${c.i}</div><div style="margin:6px 0;font-weight:bold">${c.n}</div><button class="btn" onclick="openBox(${x})">${c.p===0?'Бесплатно':c.p+' ⭐'}</button></div>`).join('');
+  function openBox(x){
+    let c=boxList[x]; if(bal<c.p) return alert('Мало ⭐');
+    bal-=c.p; inv.push(c.d); save(); alert('Выпало: '+c.d.i+' '+c.d.n+' ('+c.d.p+' ⭐)');
+  }
+  function save(){
+    localStorage.setItem('b',bal); localStorage.setItem('i',JSON.stringify(inv)); localStorage.setItem('v',isVip?'1':'0');
+    document.getElementById('bal').innerText=bal;
+    document.getElementById('vip').innerText=isVip?'👑 VIP':'Новичок';
+    document.getElementById('inv').innerHTML = inv.map((it,k)=>`<div class="card"><div style="font-size:30px">${it.i}</div><div style="font-size:13px;font-weight:bold">${it.n}</div><div style="color:#f59e0b;font-size:12px;margin-bottom:6px">${it.p} ⭐</div><button class="btn" style="background:#16a34a;padding:5px;font-size:11px" onclick="bal+=${it.p};inv.splice(${k},1);save()">Продать</button></div>`).join('');
+  }
+  function tab(t,b){
+    document.querySelectorAll('.sec').forEach(e=>e.classList.remove('active'));
+    document.getElementById('t-'+t).classList.add('active');
+    if(b){ document.querySelectorAll('nav button').forEach(e=>e.classList.remove('active')); b.classList.add('active'); }
+  }
+  save();
+</script>
+</body>
+</html>
